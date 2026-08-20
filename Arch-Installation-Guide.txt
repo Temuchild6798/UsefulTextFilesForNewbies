@@ -1,0 +1,198 @@
+Written July 18th, 2026 by Human.
+I AM NOT RESPONSIBLE IF YOU SCREW UP YOUR COMPUTER (which won't happen if you follow the instructions) FOLLOW AT YOUR OWN RISK. YOU CANT GET MAD AT ME IF YOU MESS SOMETHING UP
+
+STEP#1
+--SET KEYBOARD LAYOUT & NOTES--
+loadkeys us --sets united states keyboard layout
+
+(note: you can press "CTRL + L" to clear screen)
+(note: my guide was only tested on UEFI systems dont follow if on older MBR/BIOS)
+(note: my guide only works if you want to wipe specified drive and install arch)
+---------------------------------------------------------------------------------
+
+STEP #2
+--CONNECT TO WIFI IF ETHERNET NOT AVAILABLE--
+iwctl --loads iwd interface
+
+device list --in iwd, loads your wifi card. note it. example: wlan0 or wlo1. ill use wlan0 to give example
+
+station wlan0 scan --scans your area for wifi networks
+
+station wlan0 get-networks --lists the wifi networks in your area ill use "wifi" for example
+
+station wlan0 connect wifi --connects to wifi network. will promt with password
+
+ping archlinux.org --test internet connection
+---------------------------------------------------------------------------------
+
+STEP #3
+--PARTITION DRIVE--
+lsblk -- loads block/disk devices. sda should be sata or hdd and nvme0n1 under "Name" should be a nvme ssd. choose the disk you want to install arch linux on. for dis guide, i am going to be using sda as an example. replace with real disk name
+
+cfdisk dev/sda --loads disk partitioning interface for specified drive
+
+--choose gpt for label type and press enter(its ok if you dont see this screen)
+--you will see a bunch of partitions or you may not
+--use left/right arrow keys to navigate to [Delete] to remove all the partitions until you see only free space listed under "Device"
+
+--once ended up with free space, move arrow keys to [New] to create 1 of the 3 partitions. in the "Partition size:" field type 100M for 100 megabytes. this will be your boot partition (dev/sda1). this will contain critical files needed to start the operating system. next you will be prompted with a menu with primary and extended options. enter with [primary]
+
+--create a second partition with 4G (dev/sda2). this will be your swap partition for extra RAM on disk just incase you run out of ram and your system wont crash. if you want add more. enter with [primary]
+
+--create your last partition (dev/sda3). this will be your root partition where all your games, videos, pictures, programs and all that will be stored. keep the size it shows you when you click [New] and press enter. enter with [primary]
+
+--you are done partitioning. now move your arrow keys to the button [Write] and type "yes" when asked are you sure.
+
+--now move to the [Quit] option and press enter
+---------------------------------------------------------------------------------
+
+STEP #4
+--FORMATING YOUR DRIVE--
+lsblk --shows you all your block devices. you should see dev/sda or dev/nvme0n1 or something else idk. under the dev/sda you should see dev/sda1 dev/sda2 dev/sda3 or dev/nvme0n1p1 dev/nvme0n1p2 dev/nvme0n1p3,, along with the partition sizes you made. i will be using dev/sda,1,2,3 for this guide. replace with real drive name if so
+
+mkfs.ext4 /dev/sda3    --Format your root partition (third one) with max size to the ext4 linux file system
+
+mkfs.fat -F 32 /dev/sda1    --Format your boot partition(first one) with 100M to fat32 file system
+
+mkswap /dev/sda2    --Format your swap partition (second one) with 4G in it.
+---------------------------------------------------------------------------------
+
+STEP #5
+--MOUNTING YOUR PARTITIONS--
+lsblk --useful to see partitions ykyk
+
+mount /dev/sda3 /mnt    --mount your root partition (third one) to /mnt . think of mounting like taking a toy(partition) and putting it in ur toybox(computer) so you can interact with it ig idk how to explain it jus google it
+
+mkdir -p /mnt/boot/efi  --make a directory to where you are going to mount your boot partition. useful in future in linux if you need to make new directorys
+
+mount /dev/sda1 /mnt/boot/efi  --mount your boot partition (first one) in the directory you just created
+
+swapon /dev/sda2    --you dont need to mount your swap partition (second one) anywhere you just need to turn it on with the command
+---------------------------------------------------------------------------------
+
+STEP #6
+--INSTALLATION(not done yet tho)--
+
+pacstrap /mnt base linux linux-firmware sof-firmware base-devel grub efibootmgr nano networkmanager
+
+--IMPORTANT, if you have an Intel based cpu, add intel-ucode after networkmanager for intel microcode
+--IMPORTANT, if you have an AMD based cpu, add amd-ucode after networkmanager for AMD microcode
+
+--just letting you know sof-firmware is for sound-cards for audio, base-devel is to compile things, grub is so we can boot into arch linux easily, efibootmgr is used to manage how your computer boots, nano is a very very useful text editor in terminal if a text editor is unavailble at the moment and you will need it later, and lastly, networkmanager is to manage your wifi connection
+---------------------------------------------------------------------------------
+
+STEP #7
+--GENERATING FILE SYSTEM TABS--
+
+genfstab /mnt > /mnt/etc/fstab    --carry the file system tab over to /mnt/etc/fstab
+---------------------------------------------------------------------------------
+
+STEP #8
+--USER SETUP(almost there)--
+
+arch-chroot /mnt    --now you have entered your system and you are not inside your iso and you can configure with your system
+
+ln -sf /usr/share/zoneinfo/America/Chicago /etc/localtime  --in this example, we set out time zone to chicago time.
+
+date   --verify your time is correct
+
+hwclock --systohc     ---synchronize your set clock to the system clock
+---------------------------------------------------------------------------------
+
+STEP #9
+--LOCALIZATION & USER SETUP--
+
+nano /etc/locale.gen   --you will be modifying your locales. scroll donw until you find en_US.UTF-8 UTF-8. this is for if you live in the United States. delete the # in front of it by moving the cursor on top of e in en_US and hitting backspace. To save the file press CTRL + O to save and then enter and then CTRL + X to exit. remember this bc you are going to use nano again later.
+
+locale-gen  --generate the locale so the one you chose before is utilized ig.
+
+nano /etc/locale.conf   --modify this file by typing the locale you chose 2 steps back. in my case i chose en_US.UTF-8 UTF-8 so you will type LANG=en_US.UTF-8. save and exit. you are doing this because some programs will be checking this file to show you the data that suits your language and country.
+
+nano /etc/vconsole.conf   --set your keymap again in this file so you can easily see it and change it to what you want. for the United States layout,i would type KEYMAP=us save and exit.
+
+nano /etc/hostname   --set the name of your computer or host whatever you call it. name it whatever you want.
+
+passwd    --set your root password or admin password whatever you call it. you are going to be making a user password in a bit and i would recommend making the two different for extra security or you could set them the same if you are bad at keeping passwords.
+
+useradd -m -G wheel -s /bin/bash USERNAME   --add a user to our system in the wheel group so you can execute commands also USERNAME is your username make it whatever you want.
+
+passwd USERNAME   --you are setting your user password. USERNAME is the username you created one command up.
+
+EDITOR=nano visudo    --edit the sudoers file so you can allow your user to execute sudo commands. IMPORTANT: scroll down with down arrow key very close to the bottom until you see ##Uncomment to allow members of group wheel to execute any command. uncomment the line below that.
+##Uncomment to allow members of group sudo to execute any command. uncomment the line below that.
+Save and Exit.
+
+systemctl enable NetworkManager  --starts and enables the network manager you installed in step6.
+
+grub-install /dev/sda    --this command installs grub onto your drive so you can boot arch. replace sda with your real disk name find with (lsblk)
+
+grub-mkconfig -o /boot/grub/grub.cfg   --makes grub config and sends output to the second path
+---------------------------------------------------------------------------------
+
+STEP #10
+--FINAL STEPS--
+
+exit  --go back to your arch iso image
+
+umount -a --unmount any drives that are not busy
+
+reboot  --reboot your system and remove any media you used to boot the iso
+
+--you will be prompted with login so type your username and password so you can enter your arch linux
+
+ping archlinux.org  --test internet connection. if it says failure in name resolution or something like that it means you have no internet connection.
+
+sudo pacman -S bluez bluez-utils         --bluetooth stack if you have bluetooth
+sudo systemctl enable --now bluetooth    --bluetooth stack if you have bluetooth
+sudo pacman -S blueman    --easy to use gui for bluetooth management
+
+--IF NO INTERNET--
+nmcli device wifi list   --find internet namehl.curve("easeOutQuint", { type = "bezier", points = { {0.23, 1}, {0.32, 1} } })
+
+hl.animation({ leaf = "workspaces", enabled = true, speed = 3, bezier = "easeOutQuint", style = "slide" })
+
+nmcli device wifi connect "INTERNET NAME" password "INTERNET PASSWORD"  --connect to wifi
+nmcli connection show   --shows internet connection
+--test "ping archlinux.org" again and see if it works
+
+--INSTALL GRAPHICAL ENVIRONMENT--
+--you have a working system but its only a terminal. now you can install a graphical environment so you can have a gui to interact with. usually beginners would use kde plasma which is like a windows type environment but its kinda boring and not very customizeable. Then i would reccomend hyprland which i use and its EXTREMELY customizeable and modern if done right but can be a little tricky to configure for some people especially beginners but its very fun to tinker with. Hyprland is also very lightweight so it is a good option if you have a slow computer. If you want super lightweight environment for very very slow computers i would use xfce which is easy to use and looks ok. now i will show you how to install kde plasma or hyprland or xfce. there are plenty more out there so if you want to, look them up online. Dont worry, you can always install more than one graphical environment.
+
+--KDE PLASMA--
+sudo pacman -S sddm
+
+sudo pacman -S xorg plasma plasma-wayland-session kde-applications
+
+sudo systemctl enable --now sddm
+
+--HYPRLAND--
+sudo pacman -S sddm
+
+sudo pacman -S base-devel cmake meson wayland-protocols libxkbcommon xorg-xwayland seatd polkit-kde-agent pipewire pipewire-pulse wireplumber wlroots kitty thunar
+
+sudo systemctl enable --now sddm
+
+sudo pacman -S pipewire pipewire-pulse wireplumber xdg-desktop-portal xdg-desktop-portal-hyprland
+
+--XFCE--
+sudo pacman -S xfce4 xfce4-goodies xorg sddm
+
+sudo systemctl enable --now sddm
+
+
+--GRAPHICS DRIVERS--
+--you will need these very much
+
+--Intel Integrated / Intel Arc:
+sudo pacman -S mesa libva-intel-driver vulkan-intel intel-media-driver libva-utils vulkan-tools
+
+--AMD Radeon Graphics Drivers:
+sudo pacman -S mesa vulkan-radeon libva-mesa-driver mesa-utils vulkan-tools xf86-video-amdgpu
+
+--Nvidia Geforce RTX graphics Drivers:
+sudo pacman -S nvidia nvidia-utils nvidia-dkms
+sudo reboot  --you will need to reboot for this after installing driver
+---------------------------------------------------------------------------------
+
+--fun goodies
+sudo pacman -S cmatrix fastfetch asciiquarium nyancat
