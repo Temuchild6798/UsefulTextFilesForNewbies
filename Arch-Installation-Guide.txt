@@ -1,4 +1,5 @@
 Written July 18th, 2026 by Human.
+Everything installed in this guide is free and open source software. AWESOME :)
 I AM NOT RESPONSIBLE IF YOU SCREW UP YOUR COMPUTER (which won't happen if you follow the instructions) FOLLOW AT YOUR OWN RISK. YOU CANT GET MAD AT ME IF YOU MESS SOMETHING UP
 
 STEP#1
@@ -142,14 +143,8 @@ reboot  --reboot your system and remove any media you used to boot the iso
 
 ping archlinux.org  --test internet connection. if it says failure in name resolution or something like that it means you have no internet connection.
 
-sudo pacman -S bluez bluez-utils         --bluetooth stack if you have bluetooth
-sudo systemctl enable --now bluetooth    --bluetooth stack if you have bluetooth
-sudo pacman -S blueman    --easy to use gui for bluetooth management
-
 --IF NO INTERNET--
-nmcli device wifi list   --find internet namehl.curve("easeOutQuint", { type = "bezier", points = { {0.23, 1}, {0.32, 1} } })
-
-hl.animation({ leaf = "workspaces", enabled = true, speed = 3, bezier = "easeOutQuint", style = "slide" })
+nmcli device wifi list   --find internet name(SSID)
 
 nmcli device wifi connect "INTERNET NAME" password "INTERNET PASSWORD"  --connect to wifi
 nmcli connection show   --shows internet connection
@@ -192,6 +187,11 @@ sudo pacman -S mesa vulkan-radeon libva-mesa-driver mesa-utils vulkan-tools xf86
 --Nvidia Geforce RTX graphics Drivers:
 sudo pacman -S nvidia nvidia-utils nvidia-dkms
 sudo reboot  --you will need to reboot for this after installing driver
+
+--Bluetooth:
+sudo pacman -S bluez bluez-utils         --bluetooth stack if you want bluetooth
+sudo systemctl enable --now bluetooth    --bluetooth stack if you want bluetooth
+sudo pacman -S blueman    --easy to use gui for bluetooth management
 ---------------------------------------------------------------------------------
 
 --fun goodies
